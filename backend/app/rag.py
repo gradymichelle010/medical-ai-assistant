@@ -5,7 +5,7 @@ from app.mongodb_service import fetch_treatments, fetch_doctors, fetch_hospitals
 import numpy as np
 import os
 
-os.environ["HF_HOME"] = "D:/huggingface_cache"
+os.environ.setdefault("HF_HOME", os.path.join(os.path.dirname(__file__), "..", ".cache", "huggingface"))
 # Embedding model
 model = SentenceTransformer("BAAI/bge-m3")
 

@@ -37,10 +37,10 @@ Assistant: {msg["answer"]}
     query_type = classify_query(query)
 
     if query_type in [
-        "GREETINGS",
+        "GREETING",
         "THANKS",
-        "GOODBYES",
-        "ACKNOWLEDGEMENTS"
+        "GOODBYE",
+        "ACKNOWLEDGEMENT"
     ]:
 
         answer = small_reply(

@@ -8,7 +8,7 @@ load_dotenv()
 
 client = MongoClient(os.getenv("MONGODB_URI"))
 
-db = client["test"]
+db = client[os.getenv("MONGODB_DATABASE", "test")]
 # ==========================
 # Medical collections
 # ==========================

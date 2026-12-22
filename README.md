@@ -1,143 +1,50 @@
-# 🏥 MediTour Global – AI Medical Assistant
+# MediTour Global AI Medical Assistant
 
-An intelligent AI-powered medical assistant built with **FastAPI**, **React**, **Qdrant**, and **LLMs** to provide multilingual healthcare-related conversational support.
+A multilingual informational assistant for questions about symptoms, treatments, providers, hospitals, and laboratory tests. It uses FastAPI, a React/Vite frontend, MongoDB for medical records and conversation history, a local Qdrant vector store, Groq for chat responses, Faster Whisper for speech recognition, and Edge TTS for spoken responses.
 
-The assistant combines **Retrieval-Augmented Generation (RAG)** with voice capabilities and conversation memory to deliver accurate and context-aware responses.
+This application does not provide a diagnosis and does not replace professional medical advice, diagnosis, or treatment. For an emergency, contact local emergency services.
 
----
+## Requirements
 
-# ✨ Features
+- Python 3.10 or newer
+- Node.js and npm
+- A reachable MongoDB database containing the collections described below
+- A Groq API key
+- Internet access on first startup to download the embedding and speech models and to use Groq and Edge TTS
 
-* 💬 AI-powered medical chatbot
-* 🧠 Retrieval-Augmented Generation (RAG)
-* 📚 Vector search using Qdrant
-* 🌐 Multi-language support
-* 🎙️ Speech-to-Text (Voice Input)
-* 🔊 Text-to-Speech (Voice Responses)
-* 🗂️ Conversation history management
-* 🏷️ Automatic chat title generation
-* ⚡ FastAPI backend
-* ⚛️ React frontend
-* 🔌 REST API architecture
-* 🔒 Modular and scalable design
+The first backend startup may take time while `BAAI/bge-m3` and Faster Whisper's `small` model are downloaded. The Qdrant database is stored locally in `backend/qdrant_db/`.
 
----
+## Configuration
 
-# 🛠️ Tech Stack
+Create `backend/.env` with:
 
-| Technology            | Purpose               |
-| --------------------- | --------------------- |
-| FastAPI               | Backend API Framework |
-| React                 | Frontend UI           |
-| Axios                 | API Communication     |
-| Python                | Backend Logic         |
-| JavaScript            | Frontend Logic        |
-| MongoDB               | Conversation History  |
-| Qdrant                | Vector Database       |
-| Sentence Transformers | Embedding Generation  |
-| Groq Llama 3.3 70B    | Large Language Model  |
-| Whisper               | Speech-to-Text        |
-| Edge-TTS              | Text-to-Speech        |
-| Uvicorn               | ASGI Server           |
-
----
-
-# 📂 Project Structure
-
-```bash
-medical-ai-assistant/
-│
-├── backend/
-│   ├── app/
-│   │   ├── llm.py
-│   │   ├── rag.py
-│   │   ├── main.py
-│   │   ├── speech_to_text.py
-│   │   ├── tts.py
-│   │   ├── voice_service.py
-│   │   └── mongodb_service.py
-│   │
-│   ├── audio/
-│   ├── qdrant_db/
-│   ├── requirements.txt
-│   └── .env
-│
-├── frontend/
-│   ├── src/
-│   ├── public/
-│   ├── package.json
-│   └── ...
-│
-└── README.md
+```dotenv
+GROQ_API_KEY=your_groq_api_key
+MONGODB_URI=mongodb://localhost:27017
+MONGODB_DATABASE=test
 ```
 
----
+`MONGODB_DATABASE` defaults to `test`. The backend reads medical records from `treatments`, `doctors`, `hospitals`, `laboratories`, `specialities`, and `tests`; it stores chat history in `conversations`. Set `MONGODB_URI` to the connection string for the database that contains these collections.
 
-# 🧠 AI Architecture
+## Run locally
 
-```text
-User Query
-     ↓
-Conversation History
-     ↓
-Query Expansion
-     ↓
-Qdrant Vector Search
-     ↓
-Relevant Medical Context
-     ↓
-Llama 3.3 70B
-     ↓
-Response Generation
-     ↓
-Text Response / Voice Response
-```
+Open two terminals.
 
----
-
-# ⚙️ Backend Setup
-
-## Create Virtual Environment
-
-### Windows
+In terminal one:
 
 ```bash
+cd backend
 python -m venv .venv
-.venv\Scripts\activate
 ```
 
-### Linux / Mac
-
-```bash
-python3 -m venv .venv
-source .venv/bin/activate
-```
-
----
-
-## Install Dependencies
+Activate the environment (`.venv\\Scripts\\activate` on Windows, or `source .venv/bin/activate` on macOS/Linux), then run:
 
 ```bash
 pip install -r requirements.txt
-```
-
----
-
-## Run FastAPI
-
-```bash
 uvicorn app.main:app --reload
 ```
 
-Backend:
-
-```
-http://127.0.0.1:8000
-```
-
----
-
-# ⚛️ Frontend Setup
+In terminal two:
 
 ```bash
 cd frontend
@@ -145,28 +52,27 @@ npm install
 npm run dev
 ```
 
-Frontend:
+The frontend runs at `http://localhost:5173` and the API at `http://127.0.0.1:8000`. The frontend currently calls that API address directly, and the backend allows browser requests from `http://localhost:5173`.
 
+## Data ingestion
+
+`backend/ingest.py` populates the local Qdrant collection from the MongoDB medical collections. Run it from `backend/` after configuring MongoDB:
+
+```bash
+python ingest.py
 ```
-http://localhost:5173
+
+The API does not ingest MongoDB records automatically. Run ingestion again after changing source records; existing vector data is not refreshed automatically.
+
+## Project layout
+
+```text
+backend/
+  app/                 FastAPI routes, RAG, LLM, database, and voice services
+  audio/               Generated speech files served by the API
+  qdrant_db/           Local vector database
+  ingest.py            Imports MongoDB records into Qdrant
+  requirements.txt
+frontend/
+  src/App.jsx          React chat interface
 ```
-
----
-
-# 🚀 Current Capabilities
-
-* Medical RAG system
-* Multi-turn conversation memory
-* Voice chat support
-* Automatic chat title generation
-* Qdrant vector search
-* Multilingual responses
-* Fast and scalable architecture
-
----
-
-
-
-
-This application is intended for informational purposes only and does not replace professional medical advice, diagnosis, or treatment.
-
